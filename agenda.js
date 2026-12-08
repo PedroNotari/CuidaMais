@@ -1,5 +1,4 @@
 class AgendaPage {
-  // CORREÇÃO: saiu a rota "login", que só servia para o botão Sair (agora feito pelo Layout).
   static ROTAS = Object.freeze({
     medicos: 'medicos.html',
     historico: 'historico.html',
@@ -12,17 +11,15 @@ class AgendaPage {
   static CLINICA = 'Clínica Cuida+ Esteio';
   static LOCAL = 'Clínica Cuida+ · Esteio';
 
-  // NOVO: o que o resumo mostra quando a modalidade é Telemedicina.
   static LOCAL_ONLINE = 'Online (videochamada)';
   static PAGAMENTO = Object.freeze({
     presencial: 'Pagamento na clínica',
     telemedicina: 'Pagamento antes da consulta',
   });
 
-  // NOVO: até quantos meses à frente o calendário deixa avançar.
   static MESES_A_FRENTE = 3;
 
-  /** Chave usada no HTML (data-modalidade) -> valor gravado na consulta. */
+  // Chave usada no HTML (data-modalidade) -> valor gravado na consulta.
   static MODALIDADES = Object.freeze({
     presencial: 'Presencial',
     telemedicina: 'Telemedicina',
@@ -38,31 +35,20 @@ class AgendaPage {
   #confirmando = false;
   #elementos = {};
 
-  /**
-   * @param {{hoje?: Date, busca?: string}} [opcoes] Injetáveis para facilitar testes.
-   *   `busca` é a query string da URL (ex.: "?medico=2").
-   */
   constructor({ hoje = new Date(), busca = window.location.search } = {}) {
     this.#hoje = hoje;
     this.#parametros = new URLSearchParams(busca);
     this.#calendario = new Calendario(hoje);
   }
 
-  // ---------------------------------------------------------------------------
   // Ciclo de vida
-  // ---------------------------------------------------------------------------
 
-  /** Ponto de entrada: valida login e médico, e monta a página. */
+  // Ponto de entrada: valida login e médico, e monta a página.
   iniciar() {
-    // CORREÇÃO: o Layout.iniciar faz o que é comum a todas as telas internas: carrega os dados
-    // (Storage.iniciar), exige o login, atualiza o status das consultas e desenha o cabeçalho,
-    // o rodapé (com os nomes dos integrantes) e o botão "Sair". Isso substitui o cabeçalho e
-    // o rodapé que estavam escritos à mão no HTML e o código do usuário/Sair que havia aqui.
     if (!Layout.iniciar('agenda')) return;
 
     this.#medico = this.#resolverMedico();
     if (!this.#medico) {
-      // CORREÇÃO: antes redirecionava para medicos.html; agora mostra uma tela explicando.
       this.#mostrarSemMedico();
       return;
     }
@@ -92,7 +78,7 @@ class AgendaPage {
       resumoData: porId('resumo-data'),
       resumoHorario: porId('resumo-horario'),
       resumoLocal: porId('resumo-local'),
-      resumoPagamento: porId('resumo-pagamento'), // NOVO
+      resumoPagamento: porId('resumo-pagamento'),
       resumoValor: porId('resumo-valor'),
       modalidades: porId('modalidades'),
       observacoes: porId('observacoes'),
@@ -110,17 +96,11 @@ class AgendaPage {
     }
   }
 
-  /** @returns {Medico|null} Médico indicado na URL, se existir no cadastro. */
   #resolverMedico() {
     const id = this.#parametros.get('medico') ?? this.#parametros.get('medicoId');
     return id === null ? null : MedicoService.buscarPorId(id);
   }
 
-  /**
-   * NOVO: tela mostrada quando a URL não traz um médico (ex.: clique em "Minha agenda") ou traz
-   * um médico que não existe. Explica e lista as próximas consultas agendadas do usuário.
-   * Usa o mesmo cuidado de antes: nada de innerHTML, tudo por #criarElemento.
-   */
   #mostrarSemMedico() {
     const id = this.#parametros.get('medico') ?? this.#parametros.get('medicoId');
     const semParametro = id === null;
@@ -193,14 +173,10 @@ class AgendaPage {
 
     el.botaoConfirmar.addEventListener('click', () => this.confirmar());
     el.botaoCancelar.addEventListener('click', () => this.cancelar());
-    // CORREÇÃO: o botão "Sair" agora é ligado pelo Layout.
   }
 
-  // ---------------------------------------------------------------------------
   // Ações do usuário
-  // ---------------------------------------------------------------------------
 
-  /** @param {Date|null} data */
   selecionarData(data) {
     if (!data || !this.#diaAgendavel(data)) return;
 
@@ -215,7 +191,6 @@ class AgendaPage {
     this.#renderizarTudo();
   }
 
-  /** @param {string} horario Ex.: "14:00". */
   selecionarHorario(horario) {
     if (!this.#horariosLivresEm(this.#dataSelecionada).includes(horario)) return;
 
@@ -225,23 +200,19 @@ class AgendaPage {
     this.#renderizarResumo();
   }
 
-  /** @param {string} modalidade Uma das chaves de AgendaPage.MODALIDADES. */
   selecionarModalidade(modalidade) {
     if (!(modalidade in AgendaPage.MODALIDADES)) return;
 
     this.#modalidade = modalidade;
     this.#renderizarModalidades();
-    // CORREÇÃO: o resumo também precisa mudar (local e forma de pagamento da telemedicina).
     this.#renderizarResumo();
   }
 
-  /** @param {-1|1} direcao -1 = mês anterior, 1 = próximo mês. */
   mudarMes(direcao) {
     if (direcao < 0) {
       if (!this.#calendario.podeVoltar(this.#hoje)) return;
       this.#calendario.irParaMesAnterior();
     } else {
-      // NOVO: não deixa avançar além de AgendaPage.MESES_A_FRENTE meses.
       if (!this.#calendario.podeAvancar(this.#hoje, AgendaPage.MESES_A_FRENTE)) return;
       this.#calendario.irParaProximoMes();
     }
@@ -249,7 +220,7 @@ class AgendaPage {
     this.#renderizarCalendario();
   }
 
-  /** Cria a consulta pelo ConsultaService e redireciona para o histórico. */
+  // Cria a consulta pelo ConsultaService e redireciona para o histórico.
   confirmar() {
     if (this.#confirmando) return;
 
@@ -289,12 +260,6 @@ class AgendaPage {
     window.location.href = AgendaPage.ROTAS.medicos;
   }
 
-  /**
-   * Mostra o erro e atualiza a tela. O horário escolhido pode ter sido ocupado
-   * por outra pessoa enquanto o usuário decidia: nesse caso a escolha é limpa e
-   * a grade é redesenhada com a disponibilidade atual.
-   * @param {string} mensagem
-   */
   #tratarFalhaAoConfirmar(mensagem) {
     const livres = this.#horariosLivresEm(this.#dataSelecionada);
     if (this.#horarioSelecionado && !livres.includes(this.#horarioSelecionado)) {
@@ -306,9 +271,7 @@ class AgendaPage {
     this.#renderizarResumo();
   }
 
-  // ---------------------------------------------------------------------------
   // Renderização
-  // ---------------------------------------------------------------------------
 
   #renderizarTudo() {
     this.#renderizarCalendario();
@@ -346,8 +309,6 @@ class AgendaPage {
     const { nota, totalAvaliacoes } = this.#medico;
     const linha = AgendaPage.#criarElemento('p', { classe: 'cartao-medico__avaliacao' });
 
-    // CORREÇÃO: agora aparecem as 5 estrelas; as que passam da nota ficam cinza (antes só
-    // apareciam as cheias, e uma nota 4,8 parecia igual a uma nota 5).
     const estrelas = AgendaPage.#criarElemento('span', {
       classe: 'estrelas',
       atributos: { role: 'img', 'aria-label': `Nota ${AgendaPage.#formatarNota(nota)} de 5` },
@@ -375,7 +336,6 @@ class AgendaPage {
 
     tituloMes.textContent = this.#calendario.titulo;
     botaoMesAnterior.disabled = !this.#calendario.podeVoltar(this.#hoje);
-    // NOVO: o botão "próximo mês" também desativa no limite.
     this.#elementos.botaoProximoMes.disabled = !this.#calendario.podeAvancar(this.#hoje, AgendaPage.MESES_A_FRENTE);
 
     // Cabeçalho dos dias da semana (D S T Q Q S S)
@@ -392,7 +352,6 @@ class AgendaPage {
     grade.replaceChildren(...this.#calendario.gerarGrade().map((data) => this.#criarCelulaDia(data)));
   }
 
-  /** @param {Date|null} data `null` representa uma célula vazia de alinhamento. */
   #criarCelulaDia(data) {
     if (!data) return AgendaPage.#criarElemento('span', { classe: 'calendario__vazio' });
 
@@ -451,8 +410,6 @@ class AgendaPage {
     el.resumoEspecialidade.textContent = medico.especialidade;
     el.resumoData.textContent = Calendario.formatarComDiaSemana(this.#dataSelecionada);
     el.resumoHorario.textContent = this.#horarioSelecionado ?? '—';
-    // CORREÇÃO: local e pagamento acompanham a modalidade escolhida (antes ficavam sempre
-    // "Clínica Cuida+ · Esteio" e "Pagamento na clínica", mesmo em telemedicina).
     const online = this.#modalidade === 'telemedicina';
     el.resumoLocal.textContent = online ? AgendaPage.LOCAL_ONLINE : AgendaPage.LOCAL;
     el.resumoPagamento.textContent = AgendaPage.PAGAMENTO[this.#modalidade];
@@ -461,14 +418,8 @@ class AgendaPage {
     el.botaoConfirmar.disabled = this.#confirmando || !this.#horarioSelecionado;
   }
 
-  // ---------------------------------------------------------------------------
   // Mensagens de feedback
-  // ---------------------------------------------------------------------------
 
-  /**
-   * @param {string} texto
-   * @param {'erro'|'sucesso'} tipo
-   */
   #exibirMensagem(texto, tipo) {
     const { mensagem } = this.#elementos;
     mensagem.textContent = texto;
@@ -481,25 +432,18 @@ class AgendaPage {
     mensagem.className = 'mensagem';
   }
 
-  // ---------------------------------------------------------------------------
   // Regras de negócio
-  // ---------------------------------------------------------------------------
 
-  /** Horários ("HH:MM") livres do médico em `data`, segundo o MedicoService. */
+  // Horários ("HH:MM") livres do médico em `data`, segundo o MedicoService.
   #horariosLivresEm(data) {
     return MedicoService.horariosLivres(this.#medico.id, Calendario.formatarPadrao(data));
   }
 
-  /** Um dia só pode ser escolhido se é útil, não passou e ainda tem horário livre. */
+  // Um dia só pode ser escolhido se é útil, não passou e ainda tem horário livre.
   #diaAgendavel(data) {
     return Calendario.estaDisponivel(data, this.#hoje) && this.#horariosLivresEm(data).length > 0;
   }
 
-  /**
-   * Escolhe data e horário ao abrir a página.
-   * Prioridade: valores da URL (?data=&hora=) -> primeiro dia útil com horário
-   * livre e horário sugerido. Valores inválidos ou indisponíveis são ignorados.
-   */
   #definirSelecaoInicial() {
     const dataDaUrl = this.#lerDataDaUrl();
 
@@ -518,13 +462,13 @@ class AgendaPage {
     }
   }
 
-  /** Aceita "DD-MM-AAAA" (padrão do projeto) ou "AAAA-MM-DD". */
+  // Aceita "DD-MM-AAAA" (padrão do projeto) ou "AAAA-MM-DD".
   #lerDataDaUrl() {
     const texto = this.#parametros.get('data');
     return Calendario.lerPadrao(texto) ?? Calendario.lerISO(texto);
   }
 
-  /** Primeiro dia útil, a partir de hoje, que ainda tenha algum horário livre. */
+  // Primeiro dia útil, a partir de hoje, que ainda tenha algum horário livre.
   #encontrarPrimeiraDataComHorario() {
     let data = Calendario.proximoDiaDisponivel(this.#hoje);
 
@@ -537,7 +481,6 @@ class AgendaPage {
     return data;
   }
 
-  /** @returns {string|null} Mensagem de erro, ou `null` se estiver tudo válido. */
   #validar() {
     if (!this.#dataSelecionada) return 'Escolha uma data para a consulta.';
     if (!this.#horarioSelecionado) return 'Escolha um horário para a consulta.';
@@ -547,16 +490,8 @@ class AgendaPage {
     return null;
   }
 
-  // ---------------------------------------------------------------------------
-  // Utilitários (internos à classe, para não criar nomes globais)
-  // ---------------------------------------------------------------------------
+  // Utilitários
 
-  /**
-   * Cria um elemento sem usar innerHTML (evita injeção de HTML).
-   * @param {string} tag
-   * @param {{classe?: string, texto?: string, atributos?: Object<string,string>}} [opcoes]
-   * @returns {HTMLElement}
-   */
   static #criarElemento(tag, { classe, texto, atributos = {} } = {}) {
     const elemento = document.createElement(tag);
     if (classe) elemento.className = classe;

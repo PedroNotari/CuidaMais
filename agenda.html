@@ -9,31 +9,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- CORREÇÃO: agora carrega também os estilos comuns do site (cabeçalho, rodapé, janelas, avisos).
-       O agenda.css fica só com o que é desta tela. -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/componentes.css">
   <link rel="stylesheet" href="css/agenda.css">
 </head>
 <body>
 
-  <!-- ===== Cabeçalho =====
-       CORREÇÃO: era escrito à mão aqui. Agora o Layout.iniciar('agenda') desenha o mesmo
-       cabeçalho de todas as telas (menu, nome do usuário e botão Sair). -->
+  <!-- Cabeçalho -->
   <div id="cabecalho"></div>
 
-  <!-- ===== Conteúdo principal ===== -->
+  <!-- Conteúdo principal -->
   <main class="agenda">
     <h1 class="agenda__titulo">Confirmar agendamento</h1>
     <p class="agenda__subtitulo">Escolha a data e o horário e confira o resumo antes de confirmar.</p>
 
-    <!-- CORREÇÃO: o bloco inteiro ficou dentro de #agenda-conteudo, que começa escondido e só
-         aparece quando há médico válido. Sem médico, aparece o #agenda-vazio (mais abaixo). -->
     <div class="agenda__layout" id="agenda-conteudo" hidden>
 
       <div class="agenda__principal">
 
-        <!-- Cartão do médico (preenchido por AgendaPage.#renderizarMedico) -->
+        <!-- Cartão do médico -->
         <section class="cartao cartao-medico" id="cartao-medico" aria-label="Médico selecionado"></section>
 
         <!-- Calendário e horários -->
@@ -77,7 +71,6 @@
         <div class="resumo__valor">
           <div>
             <span class="resumo__valor-rotulo">Valor da consulta</span>
-            <!-- CORREÇÃO: ganhou um id, porque o texto agora muda conforme a modalidade -->
             <span class="resumo__valor-detalhe" id="resumo-pagamento">Pagamento na clínica</span>
           </div>
           <strong class="resumo__valor-numero" id="resumo-valor"></strong>
@@ -105,8 +98,6 @@
 
     </div>
 
-    <!-- NOVO: tela para quando não há médico na URL (ex.: clique em "Minha agenda") ou o médico não existe.
-         Os textos e a lista de próximas consultas são preenchidos por AgendaPage.#mostrarSemMedico. -->
     <section class="cartao agenda-vazio" id="agenda-vazio" hidden>
       <h2 class="agenda-vazio__titulo" id="vazio-titulo"></h2>
       <p class="agenda-vazio__texto" id="vazio-texto"></p>
@@ -115,14 +106,10 @@
     </section>
   </main>
 
-  <!-- ===== Rodapé =====
-       CORREÇÃO: era escrito à mão (e com um espaço antes de cada vírgula). Agora o Layout desenha o
-       rodapé com os nomes de Layout.INTEGRANTES, o mesmo em todas as telas. -->
+  <!-- Rodapé -->
   <footer id="rodape"></footer>
 
-  <!-- Scripts do projeto (clássicos, sem módulos). A ordem importa: dados -> utilitários -> modelos -> serviços -> interface -> página.
-       CORREÇÃO: lista completa, igual à do modelo-pagina.html. Antes faltavam Usuario.js, Validador.js, Avaliacao.js,
-       AvaliacaoService.js, Layout.js, Toast.js, Modal.js e Estrelas.js. -->
+  <!-- Scripts (a ordem importa) -->
   <script src="js/data/dados-iniciais.js"></script>
   <script src="js/utils/Storage.js"></script>
   <script src="js/utils/Formatadores.js"></script>

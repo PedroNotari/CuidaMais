@@ -1,29 +1,7 @@
-/* ==========================================================================
-   agenda.css  ·  Página "Confirmar agendamento"
-   Organização (a mesma de antes):
-     1. Variáveis
-     2. (removida) Cabeçalho e rodapé
-     3. Componentes da página (avatar, cartão, botões, chips, campos)
-     4. Layout da página
-     5. Cartão do médico
-     6. Calendário e horários
-     7. Resumo da consulta
-     8. Tela "escolha um médico"
-     9. Responsivo
+/* Página de agendamento (agenda.html) */
 
-   O que mudou em relação à versão original (veja também LEIA-ME-ALTERACOES.md):
-   - CORREÇÃO: saíram as regras de body, cabeçalho e rodapé. Agora vêm do base.css, do
-     componentes.css e do Layout, iguais às outras telas.
-   - CORREÇÃO: as regras de componentes (.avatar, .chip, .botao...) começam com ".agenda".
-     Antes, .avatar e .chip também mudavam o cabeçalho e as janelas do site (o componentes.css
-     tem classes com o mesmo nome).
-   - CORREÇÃO: as cores viram apelidos das cores do site (var(--pri) etc.), e os tamanhos de
-     fonte e de botões foram alinhados com as outras telas.
-   ========================================================================== */
-
-/* 1. Variáveis ----------------------------------------------------------- */
+/* Variáveis */
 :root {
-  /* CORREÇÃO: mesmos nomes de antes, mas apontando para as cores do base.css (eram quase iguais) */
   --cor-primaria: var(--pri);
   --cor-primaria-escura: var(--pri-esc);
   --cor-primaria-clara: var(--lt);
@@ -38,14 +16,12 @@
   --cor-estrela: var(--estrela);
   --cor-erro: var(--erro);
   --cor-sucesso: var(--ok);
-
   --raio-cartao: 12px;
   --raio-controle: 8px;
-  /* CORREÇÃO: 420px, como no protótipo do Figma (era 335px) */
   --largura-resumo: 420px;
 }
 
-/* 3. Componentes da página ----------------------------------------------- */
+/* Componentes da página */
 .agenda button,
 .agenda textarea {
   font: inherit;
@@ -172,20 +148,16 @@
   color: var(--cor-sucesso);
 }
 
-/* 4. Layout da página ---------------------------------------------------- */
-/* CORREÇÃO: saíram o max-width e o padding próprios do .agenda. O espaçamento da página vem
-   do base.css (main), igual às outras telas. */
+/* Layout da página */
 
 .agenda__titulo {
-  font-size: 32px; /* CORREÇÃO: era 26px; as outras telas usam 32px */
-  font-weight: 700;
+  font-size: 32px;  font-weight: 700;
   color: var(--cor-titulo);
 }
 
 .agenda__subtitulo {
   margin-top: 8px;
-  font-size: 16px; /* CORREÇÃO: era 13px */
-  color: var(--cor-texto-suave);
+  font-size: 16px;  color: var(--cor-texto-suave);
 }
 
 .agenda__layout {
@@ -202,7 +174,7 @@
   gap: 24px;
 }
 
-/* 5. Cartão do médico ---------------------------------------------------- */
+/* Cartão do médico */
 .cartao-medico {
   display: flex;
   align-items: center;
@@ -237,12 +209,11 @@
   color: var(--cor-estrela);
 }
 
-/* NOVO: estrelas que passam da nota ficam cinza */
 .estrela--vazia {
   color: var(--estrela-vazia);
 }
 
-/* 6. Calendário e horários ----------------------------------------------- */
+/* Calendário e horários */
 .cartao--calendario {
   padding: 28px;
 }
@@ -390,7 +361,7 @@
   border-color: var(--cor-primaria);
 }
 
-/* 7. Resumo da consulta -------------------------------------------------- */
+/* Resumo da consulta */
 .resumo {
   padding: 28px;
 }
@@ -479,7 +450,7 @@
   margin-top: 10px;
 }
 
-/* 8. Tela "escolha um médico" (NOVO) ------------------------------------- */
+/* Tela "escolha um médico" */
 .agenda-vazio {
   display: flex;
   flex-direction: column;
@@ -550,9 +521,8 @@
   color: var(--cor-primaria);
 }
 
-/* 9. Responsivo ---------------------------------------------------------- */
+/* Responsivo */
 @media (max-width: 1100px) {
-  /* CORREÇÃO: o resumo desce para baixo antes (era só em 900px), pois a coluna de 420px aperta o calendário */
   .agenda__layout {
     grid-template-columns: minmax(0, 1fr);
   }
